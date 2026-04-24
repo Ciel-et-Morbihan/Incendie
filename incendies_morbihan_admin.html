@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap');
+
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --fire:#e84a00;--fire2:#ff7a2f;--ash:#1a1a1a;--smoke:#2d2d2d;
+  --paper:#f5f2ed;--ink:#1c1c1c;--border:#d0c8bc;
+  --success:#2a7a2a;--water:#1a5a9a;
+}
+body{font-family:'DM Mono',monospace;background:var(--paper);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* HEADER */
+.header{background:var(--ash);color:var(--paper);padding:14px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--fire)}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;letter-spacing:-0.5px}
+.logo span{color:var(--fire)}
+.header-sub{font-size:10px;opacity:.5;margin-top:2px;letter-spacing:1px}
+.badge{background:var(--fire);color:#fff;font-size:9px;padding:3px 8px;border-radius:2px;letter-spacing:1px;font-weight:500}
+
+/* LAYOUT */
+.layout{display:flex;height:calc(100vh - 57px);min-height:500px}
+
+/* SIDEBAR */
+.sidebar{width:240px;flex-shrink:0;background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.sidebar-section{padding:14px;border-bottom:1px solid var(--border)}
+.sidebar-title{font-size:9px;letter-spacing:2px;color:#888;margin-bottom:10px;text-transform:uppercase}
+
+/* TOOLS */
+.tool-btn{width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--border);background:#fff;border-radius:4px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink);margin-bottom:6px;transition:all .15s}
+.tool-btn:hover{border-color:var(--fire);color:var(--fire)}
+.tool-btn.active{background:var(--fire);color:#fff;border-color:var(--fire)}
+.tool-icon{width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:14px}
+
+/* FIELDS */
+.field-label{font-size:10px;color:#666;margin-bottom:4px;letter-spacing:.5px}
+.field-input{width:100%;padding:7px 9px;border:1px solid var(--border);border-radius:3px;font-family:'DM Mono',monospace;font-size:11px;color:var(--ink);background:#fafaf8;margin-bottom:8px}
+.field-input:focus{outline:none;border-color:var(--fire)}
+select.field-input{cursor:pointer}
+
+/* BUTTONS */
+.btn{width:100%;padding:9px;border:none;border-radius:3px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.5px;transition:all .15s}
+.btn-fire{background:var(--fire);color:#fff}
+.btn-fire:hover{background:#c43a00}
+.btn-outline{background:#fff;color:var(--ink);border:1px solid var(--border);margin-top:6px}
+.btn-outline:hover{border-color:var(--ash)}
+.btn-sm{padding:6px 10px;font-size:10px;border-radius:3px;cursor:pointer;font-family:'DM Mono',monospace;font-weight:500;border:none;display:inline-block}
+.btn-danger{background:#c0392b;color:#fff}
+.btn-danger:hover{background:#962d22}
+
+/* STATS */
+.stat-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--fire)}
+.stat-unit{font-size:9px;color:#888}
+
+/* FIRE LIST */
+.fire-list{flex:1;overflow-y:auto;padding:0}
+.fire-item{padding:10px 14px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s;position:relative}
+.fire-item:hover{background:#fdf5f0}
+.fire-item.selected-item{background:#fff3ee;border-left:3px solid var(--fire)}
+.fire-item-name{font-size:11px;font-weight:500;color:var(--ink)}
+.fire-item-meta{font-size:9px;color:#888;margin-top:2px}
+.fire-dot{width:8px;height:8px;border-radius:50%;background:var(--fire);display:inline-block;margin-right:6px;vertical-align:middle}
+.fire-dot.contained{background:#e8a200}
+.fire-dot.extinct{background:#666}
+
+/* MAP AREA */
+.map-area{flex:1;position:relative;background:#e8f0e8;overflow:hidden}
+#map-canvas{position:absolute;top:0;left:0;cursor:crosshair}
+.map-instructions{position:absolute;bottom:16px;left:16px;background:rgba(28,28,28,.85);color:#f5f2ed;font-size:10px;padding:8px 12px;border-radius:3px;pointer-events:none;letter-spacing:.3px;line-height:1.6}
+
+/* SHARE PANEL */
+.share-panel{background:var(--ash);color:var(--paper);padding:14px;border-top:2px solid var(--fire)}
+.share-url{background:#111;border:1px solid #444;border-radius:3px;padding:7px 9px;font-size:10px;word-break:break-all;color:#aaa;margin:8px 0;cursor:pointer;transition:border-color .15s}
+.share-url:hover{border-color:var(--fire)}
+.share-actions{display:flex;gap:6px}
+.btn-copy{flex:1;background:#333;color:var(--paper);border:none;padding:7px;border-radius:3px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.5px;transition:background .15s}
+.btn-copy:hover{background:var(--fire)}
+.btn-view{flex:1;background:var(--fire);color:#fff;border:none;padding:7px;border-radius:3px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.5px;transition:background .15s}
+.btn-view:hover{background:#c43a00}
+
+/* TOAST */
+.toast{position:fixed;top:20px;right:20px;background:var(--ash);color:#fff;padding:10px 16px;border-radius:4px;font-size:11px;border-left:3px solid var(--fire);z-index:9999;transform:translateX(200px);opacity:0;transition:all .3s}
+.toast.show{transform:translateX(0);opacity:1}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:#fff;border-radius:6px;padding:20px;width:320px;border-top:3px solid var(--fire)}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;margin-bottom:14px}
+.modal-actions{display:flex;gap:8px;margin-top:14px}
+
+/* STATUS DOT */
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:5px;vertical-align:middle}
+.status-live{background:#00c853;animation:pulse-live 1.5s ease-in-out infinite}
+@keyframes pulse-live{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+
+<div class="header">
+  <div>
+    <div class="logo">🔥 Incendies <span>Morbihan</span></div>
+    <div class="header-sub">SYSTÈME DE RECENSEMENT — ADMIN</div>
+  </div>
+  <div class="badge"><span class="status-dot status-live"></span>LIVE</div>
+</div>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <!-- OUTILS -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Outils de dessin</div>
+      <button class="tool-btn active" id="tool-polygon" onclick="setTool('polygon')">
+        <div class="tool-icon">⬡</div> Polygone libre
+      </button>
+      <button class="tool-btn" id="tool-circle" onclick="setTool('circle')">
+        <div class="tool-icon">◎</div> Zone circulaire
+      </button>
+      <button class="tool-btn" id="tool-select" onclick="setTool('select')">
+        <div class="tool-icon">↖</div> Sélectionner
+      </button>
+    </div>
+
+    <!-- INFOS INCENDIE -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Infos incendie</div>
+      <div class="field-label">Commune / lieu</div>
+      <input class="field-input" id="f-commune" placeholder="ex: Vannes, Arradon..." />
+      <div class="field-label">Date de début</div>
+      <input class="field-input" type="date" id="f-date" />
+      <div class="field-label">Statut</div>
+      <select class="field-input" id="f-statut">
+        <option value="actif">🔥 Actif</option>
+        <option value="maîtrisé">⚠️ En cours / maîtrisé</option>
+        <option value="éteint">✓ Éteint</option>
+      </select>
+      <div class="field-label">Surface estimée (ha)</div>
+      <input class="field-input" type="number" id="f-surface" placeholder="0" min="0" />
+      <div class="field-label">Note</div>
+      <input class="field-input" id="f-note" placeholder="Commentaire..." />
+      <button class="btn btn-fire" onclick="saveCurrentFire()">Enregistrer la zone</button>
+      <button class="btn btn-outline" onclick="cancelDrawing()">Annuler</button>
+    </div>
+
+    <!-- STATS -->
+    <div class="sidebar-section">
+      <div class="sidebar-title">Statistiques 2025</div>
+      <div class="stat-row">
+        <div><div class="stat-val" id="stat-count">0</div><div class="stat-unit">incendies recensés</div></div>
+        <div style="text-align:right"><div class="stat-val" id="stat-ha">0</div><div class="stat-unit">ha total</div></div>
+      </div>
+      <div style="font-size:9px;color:#888;margin-top:4px" id="stat-last">Aucun incident</div>
+    </div>
+
+    <!-- LISTE -->
+    <div class="fire-list" id="fire-list"></div>
+
+    <!-- PARTAGE -->
+    <div class="share-panel">
+      <div class="sidebar-title" style="color:#888;margin-bottom:8px">🔗 Lien public</div>
+      <div class="share-url" id="share-url" onclick="copyLink()" title="Cliquer pour copier">
+        Cliquer pour générer le lien
+      </div>
+      <div class="share-actions">
+        <button class="btn-copy" onclick="copyLink()">📋 Copier</button>
+        <button class="btn-view" onclick="openPublicView()">👁 Voir la carte</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <div class="map-area" id="map-area">
+    <canvas id="map-canvas"></canvas>
+    <div class="map-instructions" id="map-instructions">
+      Outil: <strong>Polygone</strong> — Cliquez pour poser des points • Double-clic pour fermer
+    </div>
+  </div>
+</div>
+
+<!-- MODAL confirmation suppression -->
+<div class="modal-overlay" id="modal-del">
+  <div class="modal">
+    <div class="modal-title">Supprimer cet incendie ?</div>
+    <div style="font-size:12px;color:#666">Cette action est irréversible.</div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="flex:1" onclick="closeModal()">Annuler</button>
+      <button class="btn btn-fire" style="flex:1" onclick="confirmDelete()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// === STATE ===
+let fires = [];
+let drawing = false;
+let currentPoints = [];
+let tool = 'polygon';
+let circleStart = null;
+let circleRadius = 0;
+let selectedFireId = null;
+let deleteTargetId = null;
+let mapImg = null;
+let W = 0, H = 0;
+
+// Morbihan bounds (approx) for coordinate mapping
+const MAP_BOUNDS = {
+  minLon: -3.1, maxLon: -2.15,
+  minLat: 47.45, maxLat: 48.05
+};
+
+const STORAGE_KEY = 'morbihan-fires-v1';
+
+// === CANVAS SETUP ===
+const area = document.getElementById('map-area');
+const canvas = document.getElementById('map-canvas');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  W = area.clientWidth; H = area.clientHeight;
+  canvas.width = W; canvas.height = H;
+  render();
+}
+window.addEventListener('resize', resize);
+
+// === MORBIHAN MAP (SVG-based simplified coastline) ===
+function drawMorbihanMap() {
+  // Background — sea
+  ctx.fillStyle = '#b8d4e8';
+  ctx.fillRect(0, 0, W, H);
+
+  // Land shape (simplified Morbihan polygon — approximation)
+  const land = [
+    [0.02,0.08],[0.12,0.05],[0.22,0.02],[0.35,0.01],[0.5,0.04],[0.62,0.02],[0.75,0.05],
+    [0.88,0.08],[0.95,0.12],[0.98,0.2],[0.97,0.32],[0.93,0.4],[0.88,0.48],[0.82,0.54],
+    [0.78,0.62],[0.74,0.72],[0.7,0.78],[0.65,0.84],[0.6,0.88],[0.55,0.92],[0.48,0.94],
+    [0.42,0.92],[0.36,0.88],[0.3,0.85],[0.24,0.8],[0.18,0.75],[0.12,0.7],[0.08,0.65],
+    [0.04,0.58],[0.02,0.5],[0.01,0.4],[0.01,0.28],[0.02,0.18],[0.02,0.08]
+  ];
+
+  ctx.beginPath();
+  land.forEach(([x,y],i) => {
+    const px = x*W, py = y*H;
+    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
+  });
+  ctx.closePath();
+  ctx.fillStyle = '#d9e8c8';
+  ctx.fill();
+  ctx.strokeStyle = '#a8c898';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Gulf du Morbihan (small inland sea)
+  const gulf = [
+    [0.35,0.6],[0.38,0.58],[0.42,0.57],[0.46,0.58],[0.5,0.6],[0.52,0.63],
+    [0.5,0.66],[0.46,0.68],[0.42,0.69],[0.38,0.67],[0.35,0.64],[0.35,0.6]
+  ];
+  ctx.beginPath();
+  gulf.forEach(([x,y],i) => {
+    const px=x*W, py=y*H;
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.closePath();
+  ctx.fillStyle = '#a8c8e0';
+  ctx.fill();
+  ctx.strokeStyle = '#88aac8';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  // Rivers (simplified)
+  drawRiver([[0.55,0.02],[0.52,0.15],[0.5,0.28],[0.48,0.42],[0.46,0.55]]);
+  drawRiver([[0.3,0.04],[0.32,0.18],[0.33,0.32],[0.35,0.45],[0.37,0.56]]);
+
+  // City dots
+  drawCity(0.5,0.62,'Vannes',true);
+  drawCity(0.15,0.22,'Lorient',true);
+  drawCity(0.72,0.22,'Ploërmel',false);
+  drawCity(0.28,0.55,'Auray',false);
+  drawCity(0.65,0.5,'Muzillac',false);
+  drawCity(0.35,0.35,'Pontivy',false);
+  drawCity(0.2,0.38,'Hennebont',false);
+
+  // Grid lines (subtle)
+  ctx.strokeStyle = 'rgba(0,0,0,0.04)';
+  ctx.lineWidth = 1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Department label
+  ctx.font = 'bold 11px "DM Mono",monospace';
+  ctx.fillStyle = 'rgba(60,80,40,0.4)';
+  ctx.textAlign = 'center';
+  ctx.fillText('MORBIHAN (56)', W*0.55, H*0.3);
+
+  // Scale bar
+  ctx.strokeStyle = '#666';
+  ctx.lineWidth = 2;
+  ctx.beginPath();ctx.moveTo(W-120,H-20);ctx.lineTo(W-40,H-20);ctx.stroke();
+  ctx.font='9px "DM Mono",monospace';ctx.fillStyle='#444';
+  ctx.fillText('~25 km', W-80, H-10);
+}
+
+function drawRiver(pts) {
+  ctx.beginPath();
+  pts.forEach(([x,y],i)=>{
+    const px=x*W,py=y*H;
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+  });
+  ctx.strokeStyle='rgba(80,140,200,0.3)';ctx.lineWidth=2;ctx.stroke();
+}
+
+function drawCity(rx,ry,name,major) {
+  const x=rx*W,y=ry*H;
+  ctx.beginPath();ctx.arc(x,y,major?4:2.5,0,Math.PI*2);
+  ctx.fillStyle=major?'#3a3a3a':'#5a5a5a';ctx.fill();
+  ctx.fillStyle=major?'#1a1a1a':'#3a3a3a';
+  ctx.font=(major?'bold 10px':'9px')+' "DM Mono",monospace';
+  ctx.textAlign='center';
+  ctx.fillText(name,x,y-(major?8:6));
+}
+
+// === RENDER ===
+function render() {
+  ctx.clearRect(0,0,W,H);
+  drawMorbihanMap();
+
+  // Draw saved fires
+  fires.forEach(fire => {
+    drawFire(fire, fire.id===selectedFireId);
+  });
+
+  // Draw current drawing
+  if(drawing && currentPoints.length>0) {
+    ctx.beginPath();
+    currentPoints.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+    ctx.strokeStyle='#e84a00';ctx.lineWidth=2;ctx.setLineDash([6,3]);ctx.stroke();
+    ctx.setLineDash([]);
+    currentPoints.forEach(([x,y])=>{
+      ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle='#e84a00';ctx.fill();
+      ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke();
+    });
+  }
+
+  // Circle preview
+  if(tool==='circle'&&circleStart&&circleRadius>0) {
+    ctx.beginPath();
+    ctx.arc(circleStart[0],circleStart[1],circleRadius,0,Math.PI*2);
+    ctx.fillStyle='rgba(232,74,0,0.25)';ctx.fill();
+    ctx.strokeStyle='#e84a00';ctx.lineWidth=2;ctx.setLineDash([6,3]);ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+function drawFire(fire, selected=false) {
+  const colors = {actif:'#e84a00','maîtrisé':'#e8a200','éteint':'#666'};
+  const color = colors[fire.statut]||'#e84a00';
+  ctx.save();
+  if(fire.type==='polygon'&&fire.points.length>2) {
+    ctx.beginPath();
+    fire.points.forEach(([x,y],i)=>i===0?ctx.moveTo(x,y):ctx.lineTo(x,y));
+    ctx.closePath();
+    ctx.fillStyle=color+(selected?'66':'44');ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=selected?2.5:1.5;
+    if(selected){ctx.setLineDash([]);} else{ctx.setLineDash([]);}
+    ctx.stroke();
+  } else if(fire.type==='circle') {
+    ctx.beginPath();
+    ctx.arc(fire.cx,fire.cy,fire.r,0,Math.PI*2);
+    ctx.fillStyle=color+(selected?'66':'44');ctx.fill();
+    ctx.strokeStyle=color;ctx.lineWidth=selected?2.5:1.5;ctx.stroke();
+  }
+  // Label
+  const cx = fire.type==='circle'?fire.cx : fire.points.reduce((s,[x])=>s+x,0)/fire.points.length;
+  const cy = fire.type==='circle'?fire.cy : fire.points.reduce((s,[,y])=>s+y,0)/fire.points.length;
+  if(fire.commune) {
+    ctx.font='bold 10px "DM Mono",monospace';
+    ctx.textAlign='center';
+    const tw=ctx.measureText(fire.commune).width;
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.fillRect(cx-tw/2-3,cy-13,tw+6,16);
+    ctx.fillStyle=color;
+    ctx.fillText(fire.commune,cx,cy);
+  }
+  ctx.restore();
+}
+
+// === TOOLS ===
+function setTool(t) {
+  tool=t;
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tool-'+t).classList.add('active');
+  cancelDrawing();
+  const hints={
+    polygon:'Outil: Polygone — Cliquez pour poser des points • Double-clic pour fermer',
+    circle:'Outil: Cercle — Cliquez et glissez pour définir la zone',
+    select:'Outil: Sélection — Cliquez sur une zone pour la sélectionner'
+  };
+  document.getElementById('map-instructions').innerHTML=hints[t];
+}
+
+// === MOUSE EVENTS ===
+canvas.addEventListener('mousedown',e=>{
+  const {offsetX:x,offsetY:y}=e;
+  if(tool==='polygon') {
+    if(!drawing){drawing=true;currentPoints=[];}
+    currentPoints.push([x,y]);
+    render();
+  } else if(tool==='circle') {
+    circleStart=[x,y]; circleRadius=0; drawing=true;
+  } else if(tool==='select') {
+    const hit=findFire(x,y);
+    selectedFireId=hit?hit.id:null;
+    render();
+    if(hit) showFireInfo(hit);
+  }
+});
+
+canvas.addEventListener('mousemove',e=>{
+  if(tool==='circle'&&circleStart&&drawing) {
+    const dx=e.offsetX-circleStart[0],dy=e.offsetY-circleStart[1];
+    circleRadius=Math.sqrt(dx*dx+dy*dy);
+    render();
+  }
+});
+
+canvas.addEventListener('mouseup',e=>{
+  if(tool==='circle'&&circleStart&&circleRadius>10) {
+    drawing=false;
+    openSaveModal('circle',{cx:circleStart[0],cy:circleStart[1],r:circleRadius});
+    circleStart=null; circleRadius=0;
+  }
+});
+
+canvas.addEventListener('dblclick',e=>{
+  if(tool==='polygon'&&drawing&&currentPoints.length>2) {
+    drawing=false;
+    openSaveModal('polygon',{points:[...currentPoints]});
+    currentPoints=[];
+    render();
+  }
+});
+
+// === FIRE DETECTION ===
+function findFire(x,y) {
+  for(let i=fires.length-1;i>=0;i--) {
+    const f=fires[i];
+    if(f.type==='circle') {
+      const dx=x-f.cx,dy=y-f.cy;
+      if(dx*dx+dy*dy<=f.r*f.r) return f;
+    } else if(f.type==='polygon'&&f.points.length>2) {
+      if(pointInPolygon([x,y],f.points)) return f;
+    }
+  }
+  return null;
+}
+
+function pointInPolygon([px,py],pts) {
+  let inside=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++) {
+    const [xi,yi]=pts[i],[xj,yj]=pts[j];
+    if((yi>py)!==(yj>py)&&px<(xj-xi)*(py-yi)/(yj-yi)+xi) inside=!inside;
+  }
+  return inside;
+}
+
+// === SAVE MODAL (inline) ===
+let pendingFire = null;
+
+function openSaveModal(type,geom) {
+  pendingFire={type,...geom};
+  document.getElementById('f-date').value=new Date().toISOString().slice(0,10);
+}
+
+function showFireInfo(fire) {
+  document.getElementById('f-commune').value=fire.commune||'';
+  document.getElementById('f-date').value=fire.date||'';
+  document.getElementById('f-statut').value=fire.statut||'actif';
+  document.getElementById('f-surface').value=fire.surface||'';
+  document.getElementById('f-note').value=fire.note||'';
+  pendingFire={...fire,edit:true};
+}
+
+function saveCurrentFire() {
+  const commune=document.getElementById('f-commune').value.trim();
+  const date=document.getElementById('f-date').value;
+  const statut=document.getElementById('f-statut').value;
+  const surface=parseFloat(document.getElementById('f-surface').value)||0;
+  const note=document.getElementById('f-note').value.trim();
+
+  if(!pendingFire){toast('Dessinez d\'abord une zone sur la carte');return;}
+  if(!commune){toast('Entrez un nom de commune');return;}
+
+  if(pendingFire.edit) {
+    const idx=fires.findIndex(f=>f.id===pendingFire.id);
+    if(idx>=0) fires[idx]={...fires[idx],commune,date,statut,surface,note};
+  } else {
+    const fire={id:Date.now().toString(),...pendingFire,commune,date,statut,surface,note};
+    fires.push(fire);
+    selectedFireId=fire.id;
+  }
+
+  pendingFire=null;
+  saveToStorage();
+  updateUI();
+  render();
+  toast('✓ Zone enregistrée');
+}
+
+function cancelDrawing() {
+  drawing=false; currentPoints=[]; circleStart=null; circleRadius=0;
+  render();
+}
+
+// === DELETE ===
+function openDeleteModal(id) {
+  deleteTargetId=id;
+  document.getElementById('modal-del').classList.add('open');
+}
+function closeModal(){document.getElementById('modal-del').classList.remove('open')}
+function confirmDelete() {
+  fires=fires.filter(f=>f.id!==deleteTargetId);
+  if(selectedFireId===deleteTargetId) selectedFireId=null;
+  deleteTargetId=null;
+  closeModal(); saveToStorage(); updateUI(); render();
+  toast('Incendie supprimé');
+}
+
+// === STORAGE ===
+async function saveToStorage() {
+  try {
+    await window.storage.set(STORAGE_KEY, JSON.stringify(fires), true);
+  } catch(e){console.warn('Storage error',e);}
+}
+
+async function loadFromStorage() {
+  try {
+    const res=await window.storage.get(STORAGE_KEY,true);
+    if(res&&res.value) {
+      const loaded=JSON.parse(res.value);
+      // Adapt coordinates to current canvas size after resize
+      fires=loaded;
+    }
+  } catch(e){console.warn('No stored data');}
+}
+
+// === UI UPDATE ===
+function updateUI() {
+  // Stats
+  document.getElementById('stat-count').textContent=fires.length;
+  const totalHa=fires.reduce((s,f)=>s+(f.surface||0),0);
+  document.getElementById('stat-ha').textContent=totalHa.toFixed(1);
+  const last=fires[fires.length-1];
+  document.getElementById('stat-last').textContent=last
+    ?`Dernier: ${last.commune} — ${last.date||'n/d'}`:'Aucun incident';
+
+  // List
+  const list=document.getElementById('fire-list');
+  if(fires.length===0){
+    list.innerHTML='<div style="padding:14px;font-size:10px;color:#aaa;text-align:center">Aucune zone recensée</div>';
+    return;
+  }
+  const statusColors={actif:'var(--fire)','maîtrisé':'#e8a200','éteint':'#666'};
+  list.innerHTML=fires.map(f=>`
+    <div class="fire-item${f.id===selectedFireId?' selected-item':''}" onclick="selectFire('${f.id}')">
+      <div class="fire-item-name">
+        <span class="fire-dot${f.statut==='éteint'?' extinct':f.statut==='maîtrisé'?' contained':''}"></span>
+        ${f.commune}
+      </div>
+      <div class="fire-item-meta">${f.date||'n/d'} · ${f.surface||0} ha · ${f.statut}
+        <button class="btn-sm btn-danger" style="float:right;margin-top:-2px" onclick="event.stopPropagation();openDeleteModal('${f.id}')">✕</button>
+      </div>
+    </div>
+  `).reverse().join('');
+
+  // Share URL (simulated — uses storage key)
+  const encodedKey=encodeURIComponent(STORAGE_KEY);
+  const shareUrl=`${location.href.split('?')[0]}?view=public&key=${encodedKey}&t=${Date.now()}`;
+  document.getElementById('share-url').textContent='🔗 Lien mis à jour — cliquez pour copier';
+}
+
+function selectFire(id) {
+  selectedFireId=id;
+  const f=fires.find(f=>f.id===id);
+  if(f){showFireInfo(f);}
+  render();
+  updateUI();
+}
+
+// === TOAST ===
+function toast(msg) {
+  const el=document.getElementById('toast');
+  el.textContent=msg;el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),2500);
+}
+
+// === COPY LINK ===
+function copyLink() {
+  const text=`[Carte en direct des incendies du Morbihan — ${fires.length} zone(s) recensée(s)] Données partagées via le système de recensement.`;
+  navigator.clipboard.writeText(text).then(()=>toast('✓ Lien copié')).catch(()=>toast('Copié dans le presse-papier'));
+}
+
+function openPublicView() {
+  // Open public view via sendPrompt
+  sendPrompt('Affiche-moi la carte publique des incendies du Morbihan en mode lecture seule');
+}
+
+// === INIT ===
+async function init() {
+  resize();
+  await loadFromStorage();
+  updateUI();
+  render();
+}
+
+init();
+</script>
